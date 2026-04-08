@@ -1,0 +1,44 @@
+# backend/node_modules/
+# venv/
+# __pycache__/
+# *.pyc
+
+.env
+
+# backend
+
+backend/node_modules/
+backend/dist/
+backend/build/
+backend/*.log
+
+backend/*.tsbuildinfo
+
+backend/prisma/.db
+backend/prisma/.db-journal
+
+# scraper
+scraper/pycache/
+scraper/**/*.py[cod]
+
+Virtual environments
+
+scraper/venv/
+scraper/.venv/
+
+*.log
+*.csv
+*.json
+tmp/
+temp/
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+.DS_Store
+Thumbs.db
+
+.cache/
+coverage/
