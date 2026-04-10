@@ -2,10 +2,7 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma";
-// import dotenv from "dotenv";
-// dotenv.config();
-
-const JWT_SECRET = process.env.JWT;
+import { generateToken } from "../utils/jwt";
 
 
 export const userSignup = async(name: string, email: string, password: string, dob: string)=>{
@@ -51,13 +48,11 @@ export const userLogin = async(email: string, password: string)=>{
     if(!matches) throw new Error("Invalid Credentials");
 
     //if there is no secret then token won't form
-    if (!process.env.JWT) {
+    if (!process.env.JWT_SECRET) {
     throw new Error("JWT secret not defined");
     }
 
-    const token = jwt.sign({userId: user.userId}, process.env.JWT, {
-        expiresIn: "7d",
-    });
+    const token = generateToken(user.userId);
 
     return {user, token};
 }

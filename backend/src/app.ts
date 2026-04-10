@@ -1,22 +1,18 @@
+import dotenv from "dotenv";
+dotenv.config();
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import {prisma} from "../src/lib/prisma"
 
 import authroutes from "./routes/auth.routes"
 
-dotenv.config();
 
 export const app = express();//export here Makes this available to other files, here index.ts
 
 app.use(cors());
 app.use(express.json());
 
-//flow: Request → Route → Middleware → Controller → Service → DB
-
-
-// initializes DB client
-// sets up connection pool (via Neon pooler)
+//flow: Request → Route → Middleware(sometimes) → Controller → Service → DB
 
 
 //Routes:
@@ -24,7 +20,15 @@ app.use(express.json());
 //auth:
 app.use("/auth", authroutes);
 
+//Features:
+
 //products:
+
+//get product:
+
+app.get("/product/:productId")
+
+
 //fetch products + save new products to catalog (cache)
 //view product details when product is clicked
 
@@ -60,20 +64,47 @@ app.use("/auth", authroutes);
 //   try {
 //     // simple DB check
 //     await prisma.$queryRaw`SELECT 1`;
-//     res.send("Server + DB working 🚀");
+//     res.send("Server + DB working ");
 //   } catch (error) {
-//     res.status(500).send("DB connection failed ❌");
+//     res.status(500).send("DB connection failed ");
 //   }
 // });
 
+//to be deleted later:(temporary)
+import testRoutes from "./routes/test.routes";
+app.use("/test", testRoutes);
 
+// to delete user (temporary)
+app.delete("/user/:id", async (req, res) => {
+  try {
+    await prisma.user.delete({
+      where: { userId: req.params.id }
+    });
 
+    res.json({ message: "User deleted" });
+  } catch (err) {
+    res.status(400).json({ error: "User not found" });
+  }
+});
 
-
+//handling bad requests:
+app.use((err: any, req: any, res: any, next: any) => {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({
+      error: "Invalid JSON in request body"
+    });
+  }
+  //fallback err:
+  return res.status(500).json({
+    success: false,
+    error: "Internal Server Error"
+  });
+});
 
 app.use("/", async(req, res)=>{
   res.send("Page doesn't exist.");
 });
+
 
 
 export default app;

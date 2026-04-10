@@ -57,7 +57,7 @@ model ProductCatalog {
   brand String?
   source String
   productUrl String
-
+  isTracked Boolean @default(false)
   currPrice Float
 
   lastFetchedAt DateTime
